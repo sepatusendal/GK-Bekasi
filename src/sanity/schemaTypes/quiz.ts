@@ -32,6 +32,14 @@ export const quiz = defineType({
       validation: (Rule) => Rule.max(160),
     }),
     defineField({
+      name: "prizes",
+      title: "Daftar Hadiah",
+      type: "array",
+      of: [defineArrayMember({ type: "string" })],
+      description: "Tampil di layar tunggu dan layar awal. Kosongin kalau nggak ada hadiah.",
+      validation: (Rule) => Rule.unique().max(8),
+    }),
+    defineField({
       name: "questions",
       title: "Pertanyaan",
       type: "array",

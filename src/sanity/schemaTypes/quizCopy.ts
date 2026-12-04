@@ -8,6 +8,7 @@ const LABELS: Record<keyof QuizCopy, string> = {
   chipCount: "Awal: info jumlah soal",
   chipLogin: "Awal: info login",
   chipChance: "Awal: info kesempatan",
+  prizeTitle: "Hadiah: judul daftar",
   chipSpecial: "Awal: info soal spesial",
   specialBadge: "Soal spesial: label",
   specialNote: "Soal spesial: keterangan",

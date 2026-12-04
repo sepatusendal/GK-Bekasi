@@ -8,6 +8,8 @@ import type { SanityQuiz } from "@/sanity/lib/types";
 import { QuizLeaderboard } from "@/components/quiz/quiz-leaderboard";
 import { QuizCountdown } from "@/components/quiz/quiz-countdown";
 import { QuizShare } from "@/components/quiz/quiz-share";
+import { QuizPrizes } from "@/components/quiz/quiz-prizes";
+import { QuizIllustration } from "@/components/quiz/quiz-illustration";
 import {
   fillTemplate,
   formatWib,
@@ -36,7 +38,7 @@ export const revalidate = 0;
 async function getCurrentQuiz() {
   const quizzes = await writeClient.fetch<SanityQuiz[]>(
     `*[_type == "quiz" && _id in path("quiz.*") && isActive == true] | order(_createdAt desc) {
-      _id, title, intro, opensAt, closesAt, "questionCount": count(questions),
+      _id, title, intro, prizes, opensAt, closesAt, "questionCount": count(questions),
       "hasSpecial": count(questions[isSpecial == true]) > 0
     }`,
   );
@@ -57,12 +59,14 @@ export default async function QuizPage() {
             <QuizRunner key={quiz._id} quiz={quiz} copy={copy} />
           ) : phase === "upcoming" ? (
             <Notice
+              art={<QuizIllustration />}
               badge={quiz.title}
               title={copy.upcomingTitle}
               body={fillTemplate(copy.upcomingBody, { waktu: formatWib(quiz.opensAt!) })}
             >
               <QuizCountdown opensAt={quiz.opensAt!} />
               <p className="text-sm font-bold text-gk-red">{copy.upcomingTeaser}</p>
+              <QuizPrizes title={copy.prizeTitle} prizes={quiz.prizes} />
               <QuizShare text={copy.inviteText} whatsappLabel={copy.inviteButton} copy={copy} />
             </Notice>
           ) : (
@@ -78,18 +82,21 @@ export default async function QuizPage() {
 }
 
 function Notice({
+  art,
   badge,
   title,
   body,
   children,
 }: {
+  art?: React.ReactNode;
   badge?: string;
   title: string;
   body: string;
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-4 bg-gk-white p-10 text-center brutal-border brutal-shadow">
+    <div className="flex flex-col items-center gap-4 bg-gk-white px-5 py-8 text-center sm:p-10 brutal-border brutal-shadow">
+      {art}
       {badge ? <Badge variant="mustard">{badge}</Badge> : null}
       <h1 className="font-display text-2xl font-bold uppercase tracking-tight text-gk-black">
         {title}

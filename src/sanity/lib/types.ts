@@ -120,6 +120,7 @@ export interface SanityQuiz {
   intro: string | null;
   questionCount: number;
   hasSpecial: boolean;
+  prizes: string[] | null;
   opensAt: string | null;
   closesAt: string | null;
 }

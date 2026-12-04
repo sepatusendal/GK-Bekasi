@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QuizLeaderboard } from "@/components/quiz/quiz-leaderboard";
 import { QuizShare } from "@/components/quiz/quiz-share";
+import { QuizPrizes } from "@/components/quiz/quiz-prizes";
+import { QuizIllustration } from "@/components/quiz/quiz-illustration";
 import { celebrate } from "@/lib/confetti";
 import { cn } from "@/lib/utils";
 import { fillTemplate, formatWib, type QuizCopy } from "@/lib/quiz";
@@ -126,6 +128,9 @@ export function QuizRunner({ quiz, copy }: { quiz: SanityQuiz; copy: QuizCopy })
               {fillTemplate(copy.closesNote, { waktu: formatWib(quiz.closesAt) })}
             </p>
           ) : null}
+
+          {quiz.prizes?.length ? <QuizIllustration /> : null}
+          <QuizPrizes title={copy.prizeTitle} prizes={quiz.prizes} />
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="quiz-name">{copy.nameLabel}</Label>

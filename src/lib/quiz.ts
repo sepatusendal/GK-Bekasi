@@ -56,6 +56,7 @@ export const QUIZ_COPY_DEFAULTS = {
   chipCount: "{jumlah} soal doang",
   chipLogin: "Gak usah login",
   chipChance: "Sekali jawab",
+  prizeTitle: "Hadiahnya nih!",
   chipSpecial: "+ soal spesial",
   specialBadge: "Garuda Keadilan Time!",
   specialNote: "Soal spesial penutup. Anak GK pasti tahu!",
