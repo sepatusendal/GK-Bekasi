@@ -11,7 +11,9 @@ import { Label } from "@/components/ui/label";
 import { QuizLeaderboard } from "@/components/quiz/quiz-leaderboard";
 import { QuizShare } from "@/components/quiz/quiz-share";
 import { QuizPrizes } from "@/components/quiz/quiz-prizes";
-import { QuizIllustration } from "@/components/quiz/quiz-illustration";
+import { QuizHero } from "@/components/quiz/quiz-hero";
+import { QuizRain } from "@/components/quiz/quiz-effects";
+import { resolveTheme } from "@/lib/quiz-themes";
 import { celebrate } from "@/lib/confetti";
 import { cn } from "@/lib/utils";
 import { fillTemplate, formatWib, type QuizCopy } from "@/lib/quiz";
@@ -87,6 +89,8 @@ export function QuizRunner({ quiz, copy }: { quiz: SanityQuiz; copy: QuizCopy })
       });
       setStep({ kind: "result", score: data.score, total: data.total, durationMs: data.durationMs });
       celebrate();
+      setTimeout(celebrate, 700);
+      setTimeout(celebrate, 1400);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -97,15 +101,20 @@ export function QuizRunner({ quiz, copy }: { quiz: SanityQuiz; copy: QuizCopy })
   function renderIntro() {
     return (
       <motion.div key="intro" {...SLIDE} className="brutal-border brutal-shadow bg-gk-white">
-        <div className="flex flex-col gap-5 border-b-[2.5px] border-gk-black bg-gk-mustard p-6 sm:p-8">
+        <div
+          className={cn(
+            "flex flex-col gap-5 border-b-[2.5px] border-gk-black p-6 sm:p-8",
+            resolveTheme(quiz.theme).theme.header,
+          )}
+        >
           <Badge variant="black" className="w-fit">
             <Zap className="size-3.5" />
             {copy.introBadge}
           </Badge>
-          <h1 className="font-display text-4xl font-bold uppercase leading-[0.92] tracking-tight text-gk-black [overflow-wrap:anywhere] sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold uppercase leading-[0.92] tracking-tight [overflow-wrap:anywhere] sm:text-5xl">
             {quiz.title}
           </h1>
-          {quiz.intro ? <p className="text-base font-medium text-gk-black">{quiz.intro}</p> : null}
+          {quiz.intro ? <p className="text-base font-medium">{quiz.intro}</p> : null}
         </div>
 
         <form onSubmit={startQuiz} noValidate className="flex flex-col gap-5 p-6 sm:p-8">
@@ -129,7 +138,7 @@ export function QuizRunner({ quiz, copy }: { quiz: SanityQuiz; copy: QuizCopy })
             </p>
           ) : null}
 
-          {quiz.prizes?.length ? <QuizIllustration /> : null}
+          <QuizHero quiz={quiz} />
           <QuizPrizes title={copy.prizeTitle} prizes={quiz.prizes} />
 
           <div className="flex flex-col gap-2">
@@ -164,7 +173,7 @@ export function QuizRunner({ quiz, copy }: { quiz: SanityQuiz; copy: QuizCopy })
           <p className="text-center text-xs text-gk-black/60">
             {copy.timerNote}
           </p>
-          <QuizShare text={copy.inviteText} whatsappLabel={copy.inviteButton} copy={copy} />
+          <QuizShare text={fillTemplate(copy.inviteText, { judul: quiz.title })} whatsappLabel={copy.inviteButton} copy={copy} />
         </form>
       </motion.div>
     );
@@ -345,6 +354,7 @@ export function QuizRunner({ quiz, copy }: { quiz: SanityQuiz; copy: QuizCopy })
 
   return (
     <MotionConfig reducedMotion="user">
+      {step.kind !== "play" ? <QuizRain themeId={quiz.theme} /> : null}
       <AnimatePresence mode="wait" initial={false}>
         {step.kind === "intro"
           ? renderIntro()
@@ -354,7 +364,7 @@ export function QuizRunner({ quiz, copy }: { quiz: SanityQuiz; copy: QuizCopy })
       </AnimatePresence>
       {step.kind !== "play" ? (
         <div className="mt-8">
-          <QuizLeaderboard quizId={quiz._id} title={quiz.title} copy={copy} />
+          <QuizLeaderboard quiz={quiz} copy={copy} />
         </div>
       ) : null}
     </MotionConfig>

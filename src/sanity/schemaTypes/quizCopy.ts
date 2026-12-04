@@ -2,7 +2,7 @@ import { defineField, defineType } from "sanity";
 import { QUIZ_COPY_DEFAULTS, type QuizCopy } from "../../lib/quiz";
 
 const LABELS: Record<keyof QuizCopy, string> = {
-  metaTitle: "Judul preview link",
+  metaTitle: "Judul preview link (saat belum ada quiz)",
   metaDescription: "Deskripsi preview link",
   introBadge: "Awal: label atas",
   chipCount: "Awal: info jumlah soal",
@@ -58,6 +58,7 @@ const HINTS: Partial<Record<keyof QuizCopy, string>> = {
   closesNote: "{waktu} otomatis diganti jam tutup.",
   upcomingBody: "{waktu} otomatis diganti jam buka.",
   boardShareText: "Bisa pakai {judul} dan {podium} (tiga besar).",
+  inviteText: "{judul} otomatis diganti judul quiz.",
   shareText: "Bisa pakai {skor}, {total}, {judul} dan {detik}.",
 };
 

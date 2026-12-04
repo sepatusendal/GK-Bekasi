@@ -9,7 +9,11 @@ import { QuizShare } from "@/components/quiz/quiz-share";
 import { QuizBoardImage } from "@/components/quiz/quiz-board-image";
 import { fillTemplate, type QuizCopy } from "@/lib/quiz";
 import { cn } from "@/lib/utils";
-import type { QuizLeaderboard as Board, QuizLeaderboardEntry } from "@/sanity/lib/types";
+import type {
+  QuizLeaderboard as Board,
+  QuizLeaderboardEntry,
+  SanityQuiz,
+} from "@/sanity/lib/types";
 
 const REFRESH_MS = 10000;
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -22,15 +26,8 @@ const PODIUM = [
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 
-export function QuizLeaderboard({
-  quizId,
-  title,
-  copy,
-}: {
-  quizId: string;
-  title: string;
-  copy: QuizCopy;
-}) {
+export function QuizLeaderboard({ quiz, copy }: { quiz: SanityQuiz; copy: QuizCopy }) {
+  const { _id: quizId, title } = quiz;
   const [board, setBoard] = useState<Board | null>(null);
   const [search, setSearch] = useState("");
 
@@ -149,7 +146,7 @@ export function QuizLeaderboard({
             </ol>
           ) : null}
 
-          <QuizBoardImage board={board} title={title} copy={copy} />
+          <QuizBoardImage board={board} quiz={quiz} copy={copy} />
           <QuizShare
             text={fillTemplate(copy.boardShareText, { judul: title, podium: podiumText })}
             whatsappLabel={copy.boardShareButton}

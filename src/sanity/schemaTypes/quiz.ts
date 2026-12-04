@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { QUIZ_ID_PREFIX } from "../../lib/quiz";
+import { QUIZ_THEMES } from "../../lib/quiz-themes";
 
 export const quiz = defineType({
   name: "quiz",
@@ -23,6 +24,23 @@ export const quiz = defineType({
       type: "string",
       description: "Tampil di halaman quiz, misal \"Jumat Berkah #2\".",
       validation: (Rule) => Rule.required().max(80),
+    }),
+    defineField({
+      name: "theme",
+      title: "Tema",
+      type: "string",
+      options: {
+        list: Object.entries(QUIZ_THEMES).map(([value, theme]) => ({ value, title: theme.label })),
+        layout: "radio",
+      },
+      initialValue: "jumat",
+      description: "Menentukan ilustrasi, warna, dan efek halaman quiz.",
+    }),
+    defineField({
+      name: "heroImage",
+      title: "Gambar Sendiri (opsional)",
+      type: "image",
+      description: "Poster atau ilustrasi pengganti gambar bawaan tema. Idealnya persegi atau 4:3.",
     }),
     defineField({
       name: "intro",

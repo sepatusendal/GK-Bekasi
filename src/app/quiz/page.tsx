@@ -9,7 +9,8 @@ import { QuizLeaderboard } from "@/components/quiz/quiz-leaderboard";
 import { QuizCountdown } from "@/components/quiz/quiz-countdown";
 import { QuizShare } from "@/components/quiz/quiz-share";
 import { QuizPrizes } from "@/components/quiz/quiz-prizes";
-import { QuizIllustration } from "@/components/quiz/quiz-illustration";
+import { QuizHero } from "@/components/quiz/quiz-hero";
+import { QuizRain, QuizTicker } from "@/components/quiz/quiz-effects";
 import {
   fillTemplate,
   formatWib,
@@ -24,12 +25,15 @@ async function getQuizCopy() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { metaTitle: title, metaDescription: description } = await getQuizCopy();
+  const [quiz, copy] = await Promise.all([getCurrentQuiz(), getQuizCopy()]);
+  const title = quiz?.title ?? copy.metaTitle;
+  const description = copy.metaDescription;
+  const images = quiz?.hero ? [`${quiz.hero.url}?w=1200&h=630&fit=crop&auto=format`] : undefined;
   return {
     title,
     description,
     alternates: { canonical: "/quiz" },
-    openGraph: { title, description, url: `${siteConfig.url}/quiz` },
+    openGraph: { title, description, url: `${siteConfig.url}/quiz`, ...(images && { images }) },
   };
 }
 
@@ -38,7 +42,8 @@ export const revalidate = 0;
 async function getCurrentQuiz() {
   const quizzes = await writeClient.fetch<SanityQuiz[]>(
     `*[_type == "quiz" && _id in path("quiz.*") && isActive == true] | order(_createdAt desc) {
-      _id, title, intro, prizes, opensAt, closesAt, "questionCount": count(questions),
+      _id, title, intro, prizes, theme, opensAt, closesAt,
+      "hero": heroImage.asset->{ url, "width": metadata.dimensions.width, "height": metadata.dimensions.height }, "questionCount": count(questions),
       "hasSpecial": count(questions[isSpecial == true]) > 0
     }`,
   );
@@ -50,8 +55,11 @@ export default async function QuizPage() {
   const phase = quiz ? quizPhase(quiz) : null;
 
   return (
-    <main className="bg-gk-bg">
-      <Container className="flex items-center justify-center py-16 sm:py-20 lg:py-28">
+    <main className="relative isolate bg-gk-bg">
+      {quiz ? <QuizTicker themeId={quiz.theme} /> : null}
+      {/* The open quiz draws its own rain so it can pause it during play. */}
+      {quiz && phase !== "open" ? <QuizRain themeId={quiz.theme} /> : null}
+      <Container className="relative z-10 flex items-center justify-center py-10 sm:py-16 lg:py-20">
         <div className="w-full max-w-lg">
           {!quiz ? (
             <Notice title={copy.emptyTitle} body={copy.emptyBody} />
@@ -59,7 +67,7 @@ export default async function QuizPage() {
             <QuizRunner key={quiz._id} quiz={quiz} copy={copy} />
           ) : phase === "upcoming" ? (
             <Notice
-              art={<QuizIllustration />}
+              art={<QuizHero quiz={quiz} />}
               badge={quiz.title}
               title={copy.upcomingTitle}
               body={fillTemplate(copy.upcomingBody, { waktu: formatWib(quiz.opensAt!) })}
@@ -67,12 +75,12 @@ export default async function QuizPage() {
               <QuizCountdown opensAt={quiz.opensAt!} />
               <p className="text-sm font-bold text-gk-red">{copy.upcomingTeaser}</p>
               <QuizPrizes title={copy.prizeTitle} prizes={quiz.prizes} />
-              <QuizShare text={copy.inviteText} whatsappLabel={copy.inviteButton} copy={copy} />
+              <QuizShare text={fillTemplate(copy.inviteText, { judul: quiz.title })} whatsappLabel={copy.inviteButton} copy={copy} />
             </Notice>
           ) : (
             <div className="flex flex-col gap-8">
               <Notice title={copy.closedTitle} body={copy.closedBody} />
-              <QuizLeaderboard quizId={quiz._id} title={quiz.title} copy={copy} />
+              <QuizLeaderboard quiz={quiz} copy={copy} />
             </div>
           )}
         </div>

@@ -266,3 +266,16 @@
     scroll-behavior: auto !important;
   }
 }
+@keyframes gk-fall {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(112vh) rotate(360deg);
+  }
+}
+
+.gk-fall {
+  animation: gk-fall linear infinite;
+  opacity: 0.55;
+}

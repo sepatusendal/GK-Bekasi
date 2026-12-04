@@ -121,6 +121,8 @@ export interface SanityQuiz {
   questionCount: number;
   hasSpecial: boolean;
   prizes: string[] | null;
+  theme: string | null;
+  hero: { url: string; width: number; height: number } | null;
   opensAt: string | null;
   closesAt: string | null;
 }

@@ -81,7 +81,7 @@ export const QUIZ_COPY_DEFAULTS = {
   shareOtherButton: "Share ke sosmed",
   shareCopied: "Link tersalin!",
   inviteButton: "Ajak teman via WhatsApp",
-  inviteText: "Ada Quiz Jumat Berkah dari GK Bekasi! Adu tepat, adu cepat. Ikutan yuk:",
+  inviteText: "Ada {judul} dari GK Bekasi! Adu tepat, adu cepat. Ikutan yuk:",
   shareText: "Aku benar {skor}/{total} di {judul}, cuma {detik} detik. Kamu berani ngalahin?",
   closesNote: "Ditutup {waktu}",
   upcomingTitle: "Ssst... soalnya lagi diracik",

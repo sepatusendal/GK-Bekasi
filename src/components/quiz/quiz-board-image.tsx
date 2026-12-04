@@ -5,7 +5,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Download, ImageIcon, Share2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { fillTemplate, type QuizCopy } from "@/lib/quiz";
-import type { QuizLeaderboard, QuizLeaderboardEntry } from "@/sanity/lib/types";
+import { resolveTheme } from "@/lib/quiz-themes";
+import type { QuizLeaderboard, QuizLeaderboardEntry, SanityQuiz } from "@/sanity/lib/types";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -13,7 +14,21 @@ const FILE_NAME = "leaderboard-quiz.png";
 const MEDALS = ["🥇", "🥈", "🥉"];
 
 // Drawn on a canvas, not captured from the page, so every phone gets the same card.
-async function drawBoard(board: QuizLeaderboard, title: string, copy: QuizCopy) {
+function loadImage(src: string) {
+  return new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function drawBoard(board: QuizLeaderboard, quiz: SanityQuiz, copy: QuizCopy) {
+  const { theme } = resolveTheme(quiz.theme);
+  const photo = quiz.hero
+    ? await loadImage(`${quiz.hero.url}?w=${WIDTH}&h=330&fit=crop&auto=format`)
+    : null;
   await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -45,10 +60,20 @@ async function drawBoard(board: QuizLeaderboard, title: string, copy: QuizCopy) 
 
   ctx.fillStyle = color("bg");
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = color("red");
+  ctx.fillStyle = color(theme.image.head);
   ctx.fillRect(0, 0, WIDTH, 330);
-  text(title.toUpperCase(), 72, 140, 60, color("white"));
-  text(copy.leaderboardTitle.toUpperCase(), 72, 240, 90, color("mustard"));
+  if (photo) {
+    ctx.drawImage(photo, 0, 0, WIDTH, 330);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+    ctx.fillRect(0, 0, WIDTH, 330);
+  } else {
+    ctx.font = "64px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = color("white");
+    theme.emojis.forEach((emoji, i) => ctx.fillText(emoji, 780 + (i % 2) * 150, 120 + i * 55));
+  }
+  text(quiz.title.toUpperCase(), 72, 140, 60, color("white"), "left", 640);
+  text(copy.leaderboardTitle.toUpperCase(), 72, 240, 90, color(photo ? "mustard" : theme.image.title), "left", 640);
   text(fillTemplate(copy.leaderboardCount, { jumlah: board.participants }), 72, 295, 34, color("white"));
 
   const rows: QuizLeaderboardEntry[] = board.entries.slice(0, 6);
@@ -86,18 +111,18 @@ async function drawBoard(board: QuizLeaderboard, title: string, copy: QuizCopy) 
 
 export function QuizBoardImage({
   board,
-  title,
+  quiz,
   copy,
 }: {
   board: QuizLeaderboard;
-  title: string;
+  quiz: SanityQuiz;
   copy: QuizCopy;
 }) {
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
 
   async function openPreview() {
     try {
-      const blob = await drawBoard(board, title, copy);
+      const blob = await drawBoard(board, quiz, copy);
       const file = new File([blob], FILE_NAME, { type: "image/png" });
       setImage({ file, url: URL.createObjectURL(file) });
     } catch {
