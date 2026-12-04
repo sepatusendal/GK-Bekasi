@@ -106,3 +106,35 @@ export interface SanityPoll {
   question: string;
   options: SanityPollOption[];
 }
+
+export interface SanityQuizQuestion {
+  _key: string;
+  question: string;
+  options: string[];
+  isSpecial?: boolean | null;
+}
+
+export interface SanityQuiz {
+  _id: string;
+  title: string;
+  intro: string | null;
+  questionCount: number;
+  hasSpecial: boolean;
+  opensAt: string | null;
+  closesAt: string | null;
+}
+
+export interface QuizLeaderboardEntry {
+  rank: number;
+  name: string;
+  score: number;
+  total: number;
+  durationMs: number;
+  isMe: boolean;
+}
+
+export interface QuizLeaderboard {
+  entries: QuizLeaderboardEntry[];
+  me: QuizLeaderboardEntry | null;
+  participants: number;
+}

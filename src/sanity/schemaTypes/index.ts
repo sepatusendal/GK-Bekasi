@@ -6,6 +6,9 @@ import { impactMetric } from "./impactMetric";
 import { leadershipMember } from "./leadershipMember";
 import { pledge } from "./pledge";
 import { poll } from "./poll";
+import { quiz } from "./quiz";
+import { quizAttempt } from "./quizAttempt";
+import { quizCopy } from "./quizCopy";
 
 export const schemaTypes = [
   program,
@@ -16,4 +19,7 @@ export const schemaTypes = [
   leadershipMember,
   pledge,
   poll,
+  quiz,
+  quizAttempt,
+  quizCopy,
 ];

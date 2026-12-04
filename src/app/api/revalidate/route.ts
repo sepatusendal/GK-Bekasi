@@ -15,6 +15,8 @@ const PATH_BY_TYPE: Record<string, string[]> = {
   leadershipMember: ["/about"],
   poll: ["/"],
   pledge: ["/about"],
+  quiz: ["/quiz"],
+  quizCopy: ["/quiz"],
 };
 
 export async function POST(req: NextRequest) {
